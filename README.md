@@ -157,7 +157,7 @@ sequenceDiagram
     U->>A: "How were sales last week?"
     A->>R: Which tools fit this question?
     R-->>A: sales_summary, top_products
-    loop until the model answers (step limit applies)
+    loop while the model asks for tools (step limit applies)
         A->>M: history + allowed tools
         M-->>A: tool calls
         A->>T: run each call (arguments validated)
