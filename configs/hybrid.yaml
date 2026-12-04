@@ -1,0 +1,15 @@
+# Mix providers per route: a cheap self-hosted model picks tools, OpenAI writes the answers.
+log_level: ${AMAI_LOG_LEVEL:-INFO}
+
+providers:
+  openai:
+    type: openai
+    api_key: ${OPENAI_API_KEY}
+  local:
+    type: openai_compatible
+    base_url: ${LOCAL_MODEL_BASE_URL:-http://localhost:11434/v1}
+
+models:
+  llm:
+    default: { provider: openai, model: gpt-4.1 }
+    router: { provider: local, model: "${LOCAL_MODEL:-qwen2.5:7b}", params: { temperature: 0 } }

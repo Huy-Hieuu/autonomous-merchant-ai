@@ -1,0 +1,49 @@
+[project]
+name = "autonomous-merchant-ai"
+version = "0.1.0"
+description = "An autonomous AI assistant for small merchants, with a pluggable model provider layer (OpenAI or self-hosted)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Huy-Hieuu" }]
+dependencies = [
+    "aiosqlite>=0.22",
+    "fastapi>=0.165",
+    "openai>=3.63",
+    "pydantic>=2.14",
+    "pyyaml>=6.0",
+    "uvicorn>=0.55",
+]
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "mypy",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
