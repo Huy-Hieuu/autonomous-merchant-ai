@@ -22,7 +22,7 @@ CI runs the same checks and builds the Docker image.
 
 ## Guidelines
 
-- One responsibility per file. Put a new tool, provider or capability where the README's "Extending" section says.
+- One responsibility per file. Put a new tool, provider or capability where [docs/extending.md](docs/extending.md) says.
 - Keep vendor details inside `providers/<vendor>/`. The agent and tools only use the normalized types.
 - Tests must not call paid APIs. Use the fake provider or a mocked HTTP transport.
 - Never commit secrets. Configs reference environment variables; `.env` is ignored.
