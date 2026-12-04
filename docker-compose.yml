@@ -1,0 +1,34 @@
+# Offline demo (fake model):       docker compose up --build
+# OpenAI:                          AMAI_CONFIG=configs/openai.yaml OPENAI_API_KEY=sk-... docker compose up --build
+# Bundled self-hosted model:       AMAI_CONFIG=configs/self-hosted.yaml docker compose --profile self-hosted up --build
+#                                  docker compose exec ollama ollama pull qwen2.5:7b
+# Values are read from your shell or from a .env file next to this file.
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AMAI_CONFIG: ${AMAI_CONFIG:-configs/fake.yaml}
+      AMAI_LOG_LEVEL: ${AMAI_LOG_LEVEL:-INFO}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LOCAL_MODEL: ${LOCAL_MODEL:-qwen2.5:7b}
+      LOCAL_MODEL_API_KEY: ${LOCAL_MODEL_API_KEY:-}
+      # Inside compose the bundled Ollama is reachable by its service name.
+      LOCAL_MODEL_BASE_URL: http://ollama:11434/v1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  ollama:
+    image: ollama/ollama:0.30.10
+    profiles: ["self-hosted"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  ollama-models:

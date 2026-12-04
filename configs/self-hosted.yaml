@@ -1,0 +1,22 @@
+# Self-hosted model behind an OpenAI-compatible API (Ollama, vLLM, LM Studio, TGI, llama.cpp).
+# Ollama:   LOCAL_MODEL_BASE_URL=http://localhost:11434/v1
+# vLLM:     LOCAL_MODEL_BASE_URL=http://localhost:8000/v1
+# Pick a model that supports tool calling, e.g. qwen2.5:7b on Ollama.
+log_level: ${AMAI_LOG_LEVEL:-INFO}
+
+providers:
+  local:
+    type: openai_compatible
+    base_url: ${LOCAL_MODEL_BASE_URL:-http://localhost:11434/v1}
+    api_key: ${LOCAL_MODEL_API_KEY:-}
+    timeout_s: 120
+    max_retries: 2
+
+models:
+  llm:
+    default:
+      provider: local
+      model: ${LOCAL_MODEL:-qwen2.5:7b}
+      params: { temperature: 0.2 }
+  embeddings:
+    default: { provider: local, model: "${LOCAL_EMBEDDING_MODEL:-nomic-embed-text}" }

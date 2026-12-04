@@ -1,0 +1,13 @@
+# Offline demo: a deterministic fake model, no API key needed.
+# The fake model echoes your message; use it to try the API and UI, and in tests.
+log_level: ${AMAI_LOG_LEVEL:-INFO}
+
+providers:
+  fake:
+    type: fake
+
+models:
+  llm:
+    default: { provider: fake, model: fake-llm }
+  embeddings:
+    default: { provider: fake, model: fake-embeddings }

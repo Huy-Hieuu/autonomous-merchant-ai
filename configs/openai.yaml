@@ -1,0 +1,42 @@
+# Hosted OpenAI. Needs OPENAI_API_KEY in the environment.
+log_level: ${AMAI_LOG_LEVEL:-INFO}
+
+merchant:
+  name: ${AMAI_MERCHANT_NAME:-Demo Shop}
+  currency: USD
+
+agent:
+  max_steps: 6
+
+memory:
+  max_messages: 40
+
+data:
+  sqlite_path: "${AMAI_SQLITE_PATH:-:memory:}"
+  seed_demo_data: true
+
+providers:
+  openai:
+    type: openai
+    api_key: ${OPENAI_API_KEY}
+    timeout_s: 60
+    max_retries: 3 # exponential backoff with jitter, done by the SDK
+
+models:
+  llm:
+    # Strong model for answers and tool use.
+    default:
+      provider: openai
+      model: gpt-4.1
+      params: { temperature: 0.2 }
+      pricing: { input_per_1m: 2.0, output_per_1m: 8.0 }
+    # Cheap model that picks the tools for each turn. Remove to always offer all tools.
+    router:
+      provider: openai
+      model: gpt-4.1-mini
+      params: { temperature: 0 }
+      pricing: { input_per_1m: 0.4, output_per_1m: 1.6 }
+  vision:
+    default: { provider: openai, model: gpt-4.1-mini }
+  embeddings:
+    default: { provider: openai, model: text-embedding-3-small }
