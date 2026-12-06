@@ -9,6 +9,7 @@ from autonomous_merchant_ai.agent.events import (
     TextDeltaEvent,
     ToolCallEvent,
     ToolResultEvent,
+    ToolsSelectedEvent,
 )
 from autonomous_merchant_ai.agent.planner import ToolPlanner
 from autonomous_merchant_ai.agent.prompts import system_prompt
@@ -50,6 +51,8 @@ class Agent:
         turn = [Message.user(user_text)]
         tool_names = await self._planner.select_tools(user_text) if self._planner else None
         specs = self._tools.specs(tool_names)
+        if self._planner:
+            yield ToolsSelectedEvent(tools=[spec.name for spec in specs])
         prompt = system_prompt(
             self._settings.merchant.name,
             self._settings.merchant.currency,
@@ -84,7 +87,9 @@ class Agent:
             if not message.tool_calls:
                 break
             for call in message.tool_calls:
-                yield ToolCallEvent(id=call.id, name=call.name, arguments=call.arguments)
+                yield ToolCallEvent(
+                    id=call.id, name=call.name, arguments=call.arguments, step=steps
+                )
                 result = await self._tools.execute(call, self._ctx)
                 yield ToolResultEvent(
                     id=call.id, name=call.name, content=result.content, is_error=result.is_error

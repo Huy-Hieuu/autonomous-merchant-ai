@@ -7,6 +7,13 @@ from pydantic import BaseModel
 from autonomous_merchant_ai.providers.types import Usage
 
 
+class ToolsSelectedEvent(BaseModel):
+    """The router model narrowed the tool set for this turn. Only sent when a router is on."""
+
+    type: Literal["tools_selected"] = "tools_selected"
+    tools: list[str]
+
+
 class TextDeltaEvent(BaseModel):
     type: Literal["text_delta"] = "text_delta"
     text: str
@@ -17,6 +24,7 @@ class ToolCallEvent(BaseModel):
     id: str
     name: str
     arguments: str
+    step: int  # which model step asked for it, starting at 1
 
 
 class ToolResultEvent(BaseModel):
@@ -39,4 +47,6 @@ class ErrorEvent(BaseModel):
     message: str
 
 
-AgentEvent = TextDeltaEvent | ToolCallEvent | ToolResultEvent | DoneEvent | ErrorEvent
+AgentEvent = (
+    ToolsSelectedEvent | TextDeltaEvent | ToolCallEvent | ToolResultEvent | DoneEvent | ErrorEvent
+)

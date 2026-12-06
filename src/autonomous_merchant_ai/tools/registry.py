@@ -42,6 +42,9 @@ class ToolRegistry:
     def names(self) -> list[str]:
         return list(self._tools)
 
+    def __contains__(self, name: str) -> bool:
+        return name in self._tools
+
     def catalog(self) -> str:
         """One line per tool, for prompts that choose between tools."""
         return "\n".join(f"- {t.name}: {t.description}" for t in self._tools.values())

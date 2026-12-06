@@ -1,5 +1,5 @@
-# Offline demo: a deterministic fake model, no API key needed.
-# The fake model echoes your message; use it to try the API and UI, and in tests.
+# Echo model for tests and wiring checks: it repeats your message and calls no tools.
+# For a demo that really uses the tools, see demo.yaml.
 log_level: ${AMAI_LOG_LEVEL:-INFO}
 
 providers:
