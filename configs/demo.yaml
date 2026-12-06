@@ -1,0 +1,32 @@
+# Offline demo: a rule-based model that really calls the tools, no API key needed.
+# Tool calls, data, memory, streaming and usage counters all run for real.
+# Only the planning and the wording are canned; connect a real model to ask anything.
+log_level: ${AMAI_LOG_LEVEL:-INFO}
+
+merchant:
+  name: ${AMAI_MERCHANT_NAME:-Juniper Lane Coffee}
+  currency: USD
+
+providers:
+  demo:
+    type: demo
+  fake:
+    type: fake
+
+models:
+  llm:
+    # Writes the answers and calls the tools. The delays only pace the stream for the UI.
+    default:
+      provider: demo
+      model: demo-analyst
+      params: { word_delay_ms: 18, think_ms: 350 }
+      # Example rates, so the cost counters have something to show.
+      pricing: { input_per_1m: 2.0, output_per_1m: 8.0 }
+    # Picks which tools the main model sees for each message.
+    router:
+      provider: demo
+      model: demo-router
+      params: { role: router, think_ms: 150 }
+      pricing: { input_per_1m: 0.4, output_per_1m: 1.6 }
+  embeddings:
+    default: { provider: fake, model: fake-embeddings }

@@ -78,6 +78,10 @@ class ModelHub:
                 inner = provider.embeddings(route.model, route.params)
                 self._embeddings[name] = MeteredEmbeddings(inner, m)
 
+    @property
+    def providers(self) -> Mapping[str, ModelProvider]:
+        return self._providers
+
     def has(self, capability: Capability, route: str = DEFAULT_ROUTE) -> bool:
         return (capability, route) in self._routes
 

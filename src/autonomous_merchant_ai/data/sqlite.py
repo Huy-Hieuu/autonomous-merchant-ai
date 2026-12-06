@@ -167,6 +167,12 @@ class SQLiteRepository:
         await self._db.commit()
         return draft
 
+    async def message_drafts(self, limit: int) -> list[MessageDraft]:
+        rows = await self._fetch(
+            "SELECT * FROM message_drafts ORDER BY created_at DESC LIMIT ?", (limit,)
+        )
+        return [MessageDraft(**row) for row in rows]
+
     async def _fetch(self, sql: str, params: Any) -> list[dict[str, Any]]:
         async with self._db.execute(sql, params) as cursor:
             return [dict(row) for row in await cursor.fetchall()]

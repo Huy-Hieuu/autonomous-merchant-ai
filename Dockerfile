@@ -22,6 +22,6 @@ RUN useradd --create-home --uid 10001 app
 USER app
 
 ENV PATH="/app/.venv/bin:$PATH" \
-    AMAI_CONFIG=configs/fake.yaml
+    AMAI_CONFIG=configs/demo.yaml
 EXPOSE 8000
 CMD ["uvicorn", "--factory", "autonomous_merchant_ai.api.app:create_app", "--host", "0.0.0.0", "--port", "8000"]

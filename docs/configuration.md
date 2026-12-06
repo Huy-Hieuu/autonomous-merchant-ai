@@ -1,6 +1,6 @@
 # Configuration
 
-One YAML file, chosen with `AMAI_CONFIG` (default `configs/fake.yaml`).
+One YAML file, chosen with `AMAI_CONFIG` (default `configs/demo.yaml`).
 Values can reference environment variables as `${NAME}` or `${NAME:-default}`.
 Secrets stay in the environment; see [`.env.example`](../.env.example).
 
@@ -8,7 +8,8 @@ Secrets stay in the environment; see [`.env.example`](../.env.example).
 
 | File | What it runs |
 | --- | --- |
-| [`configs/fake.yaml`](../configs/fake.yaml) | Offline demo: a deterministic fake model, no API key. |
+| [`configs/demo.yaml`](../configs/demo.yaml) | Offline demo: a rule-based model that really calls the tools, no API key. |
+| [`configs/fake.yaml`](../configs/fake.yaml) | Echo model for tests and wiring checks. |
 | [`configs/openai.yaml`](../configs/openai.yaml) | OpenAI for every route. |
 | [`configs/self-hosted.yaml`](../configs/self-hosted.yaml) | Your own OpenAI-compatible server (Ollama, vLLM, LM Studio, TGI, llama.cpp). |
 | [`configs/hybrid.yaml`](../configs/hybrid.yaml) | A local model picks tools, OpenAI writes the answers. |

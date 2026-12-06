@@ -50,7 +50,8 @@ Tools only depend on the protocol.
 
 ```text
 src/autonomous_merchant_ai/
-  api/            FastAPI app factory, routes, request schemas, request-id middleware, static UI
+  api/            FastAPI app factory, routes, request schemas, request-id middleware
+    static/       the web console: index.html, css/, js/ (one module per view), fonts/
   agent/          the agent loop, the optional tool planner, all prompts, streamed event types
   tools/          one file per tool, plus base class and registry
   providers/
@@ -59,7 +60,8 @@ src/autonomous_merchant_ai/
     capabilities/ one interface per capability: llm.py, vision.py, embeddings.py
     openai/       OpenAI provider: one file per capability, plus wire-format mapping
     openai_compatible/  self-hosted servers that speak the OpenAI API
-    fake/         deterministic offline provider for tests and demos
+    demo/         rule-based offline provider for the keyless demo, it really calls the tools
+    fake/         scripted offline provider for tests
     registry.py   provider type name -> class
     hub.py        builds providers from config, serves capability objects by route
     metering.py   logs every model call and feeds the usage counters

@@ -1,6 +1,6 @@
 """All runtime settings: one YAML file with `${ENV_VAR}` and `${ENV_VAR:-default}` expansion.
 
-The file path comes from `AMAI_CONFIG` (default `configs/fake.yaml`). Secrets
+The file path comes from `AMAI_CONFIG` (default `configs/demo.yaml`). Secrets
 stay in the environment and are referenced from YAML, never written into it.
 """
 
@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 from autonomous_merchant_ai.providers.types import Capability
 
 CONFIG_ENV_VAR = "AMAI_CONFIG"
-DEFAULT_CONFIG_PATH = Path("configs/fake.yaml")
+DEFAULT_CONFIG_PATH = Path("configs/demo.yaml")
 
 _ENV_REF = re.compile(r"\$\{(\w+)(?::-([^}]*))?\}")
 

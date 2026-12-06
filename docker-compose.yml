@@ -1,4 +1,4 @@
-# Offline demo (fake model):       docker compose up --build
+# Offline demo (rule-based model): docker compose up --build
 # OpenAI:                          AMAI_CONFIG=configs/openai.yaml OPENAI_API_KEY=sk-... docker compose up --build
 # Bundled self-hosted model:       AMAI_CONFIG=configs/self-hosted.yaml docker compose --profile self-hosted up --build
 #                                  docker compose exec ollama ollama pull qwen2.5:7b
@@ -9,7 +9,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      AMAI_CONFIG: ${AMAI_CONFIG:-configs/fake.yaml}
+      AMAI_CONFIG: ${AMAI_CONFIG:-configs/demo.yaml}
       AMAI_LOG_LEVEL: ${AMAI_LOG_LEVEL:-INFO}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       LOCAL_MODEL: ${LOCAL_MODEL:-qwen2.5:7b}

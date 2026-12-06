@@ -1,5 +1,6 @@
 """Application factory. Run with: uvicorn --factory autonomous_merchant_ai.api.app:create_app"""
 
+import os
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -7,12 +8,14 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from autonomous_merchant_ai.agent.loop import Agent
 from autonomous_merchant_ai.agent.planner import ToolPlanner
 from autonomous_merchant_ai.api.deps import Services
 from autonomous_merchant_ai.api.middleware import RequestIdMiddleware
-from autonomous_merchant_ai.api.routes import chat, system
+from autonomous_merchant_ai.api.routes import chat, shop, system
 from autonomous_merchant_ai.config.settings import Settings, load_settings
 from autonomous_merchant_ai.data.seed import demo_data
 from autonomous_merchant_ai.data.sqlite import SQLiteRepository
@@ -26,6 +29,21 @@ from autonomous_merchant_ai.tools.base import ToolContext
 from autonomous_merchant_ai.tools.registry import default_registry
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+
+class ConsoleFiles(StaticFiles):
+    """The web console. Browsers revalidate every file, so an upgrade never mixes old and new."""
+
+    def file_response(
+        self,
+        full_path: str | os.PathLike[str],
+        stat_result: os.stat_result,
+        scope: Scope,
+        status_code: int = 200,
+    ) -> Response:
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app(
@@ -45,6 +63,7 @@ def create_app(
         if settings.data.seed_demo_data and await repo.is_empty():
             await repo.insert(demo_data(datetime.now(UTC)))
         tools = default_registry()
+        tool_context = ToolContext(repo=repo)
         planner = (
             ToolPlanner(hub.llm("router"), tools) if hub.has(Capability.LLM, "router") else None
         )
@@ -52,11 +71,18 @@ def create_app(
             llm=hub.llm(),
             tools=tools,
             memory=InMemoryConversationStore(settings.memory.max_messages),
-            tool_context=ToolContext(repo=repo),
+            tool_context=tool_context,
             settings=settings,
             planner=planner,
         )
-        app.state.services = Services(agent=agent, usage=usage)
+        app.state.services = Services(
+            agent=agent,
+            usage=usage,
+            settings=settings,
+            hub=hub,
+            tools=tools,
+            tool_context=tool_context,
+        )
         try:
             yield
         finally:
@@ -67,5 +93,6 @@ def create_app(
     app.add_middleware(RequestIdMiddleware)
     app.include_router(system.router)
     app.include_router(chat.router)
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="web")
+    app.include_router(shop.router)
+    app.mount("/", ConsoleFiles(directory=STATIC_DIR, html=True), name="web")
     return app
